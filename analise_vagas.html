@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Análise de Vagas em Aberto — JFL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       JFL Base Stylesheet — inlined
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; }
+    body {
+      background: #F7F5F3;
+      color: #2A1F1B;
+      font-family: "Plus Jakarta Sans", Arial, Helvetica, sans-serif;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4 { font-family: Cambria, Georgia, "Times New Roman", serif; line-height: 1.2; color: #752B1F; }
+    h1 { font-size: 2.8rem; font-weight: 400; letter-spacing: -0.01em; }
+    h2 { font-size: 1.6rem; font-weight: 400; margin-bottom: 16px; }
+    h3 { font-family: "Plus Jakarta Sans", Arial, sans-serif; font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; color: #2A1F1B; }
+    h4 { font-family: "Plus Jakarta Sans", Arial, sans-serif; font-size: 0.9rem; font-weight: 600; color: #91755A; text-transform: uppercase; letter-spacing: 0.06em; }
+    p { margin-bottom: 12px; }
+    p:last-child { margin-bottom: 0; }
+    a { color: #8E4E38; text-decoration: underline; }
+    a:hover { color: #752B1F; }
+    small, .note { font-size: 0.8rem; color: #91755A; font-style: italic; }
+    .label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #91755A; }
+    .jfl-main { max-width: 1100px; margin: 0 auto; padding: 40px 24px 64px; display: flex; flex-direction: column; gap: 24px; }
+    .jfl-hero { background: #752B1F; color: #D8D5D2; padding: 48px 32px; }
+    .hero-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; gap: 24px; }
+    .jfl-logo { height: 52px; width: auto; flex-shrink: 0; }
+    .hero-text { flex: 1; }
+    .hero-title { font-family: Cambria, Georgia, "Times New Roman", serif; font-size: 2.4rem; font-weight: 400; color: #D8D5D2; letter-spacing: -0.01em; line-height: 1.15; margin-bottom: 8px; }
+    .hero-sub { font-size: 1.0rem; color: #AF8668; font-weight: 400; margin: 0; line-height: 1.5; }
+    .card { background: #FFFFFF; border: 1px solid #D8D5D2; border-radius: 8px; padding: 24px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+    .stat-card { background: #FFFFFF; border: 1px solid #D8D5D2; border-radius: 8px; padding: 20px 24px; text-align: center; }
+    .stat-value { font-family: Cambria, Georgia, serif; font-size: 2.4rem; font-weight: 400; color: #752B1F; line-height: 1; margin-bottom: 6px; }
+    .stat-card .label { display: block; margin-top: 4px; }
+    .stat-card.bad .stat-value { color: #9B2C2C; }
+    .stat-card.good .stat-value { color: #4A7C59; }
+    .stat-card.warn .stat-value { color: #C8903A; }
+    .jfl-table { width: 100%; border-collapse: collapse; border: 1px solid #D8D5D2; border-radius: 8px; overflow: hidden; font-size: 0.9rem; }
+    .jfl-table thead tr { background: #752B1F; color: #FFFFFF; }
+    .jfl-table thead th { padding: 12px 16px; text-align: left; font-family: "Plus Jakarta Sans", Arial, sans-serif; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+    .jfl-table tbody tr:nth-child(even) { background: #FAF8F6; }
+    .jfl-table tbody tr:nth-child(odd) { background: #FFFFFF; }
+    .jfl-table tbody tr:hover { background: #F2EDE9; }
+    .jfl-table td { padding: 11px 16px; border-bottom: 1px solid #EAE6E2; color: #2A1F1B; vertical-align: middle; }
+    .jfl-table tbody tr:last-child td { border-bottom: none; }
+    .btn { display: inline-block; background: #B47558; color: #FFFFFF; font-family: "Plus Jakarta Sans", Arial, sans-serif; font-size: 0.875rem; font-weight: 600; padding: 10px 24px; border-radius: 40px; text-decoration: none; border: none; cursor: pointer; transition: background 0.2s ease; }
+    .btn:hover { background: #8E4E38; color: #FFFFFF; }
+    .badge { display: inline-block; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 10px; border-radius: 40px; background: #D8D5D2; color: #752B1F; white-space: nowrap; }
+    .badge--good { background: #D4EAD9; color: #2D6A4F; }
+    .badge--warn { background: #FDE8CC; color: #7A4F12; }
+    .badge--bad  { background: #F5D5D5; color: #9B2C2C; }
+    .jfl-divider { border: none; border-top: 1px solid #D8D5D2; margin: 16px 0; }
+    .section-label { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: #B47558; margin-bottom: 6px; display: block; }
+    .jfl-footer { background: #752B1F; color: #D8D5D2; text-align: center; padding: 28px 24px; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .jfl-footer .jfl-logo { height: 28px; }
+    .jfl-footer a { color: #AF8668; text-decoration: none; font-weight: 500; }
+    .jfl-footer a:hover { color: #D8D5D2; }
+
+    /* Extra components */
+    .predio-block { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid #EAE6E2; gap: 16px; flex-wrap: wrap; }
+    .predio-block:last-child { border-bottom: none; padding-bottom: 0; }
+    .predio-block:first-child { padding-top: 0; }
+    .predio-left { display: flex; align-items: center; gap: 12px; }
+    .predio-tag { background: #752B1F; color: #D8D5D2; font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 6px; font-family: "Plus Jakarta Sans", Arial, sans-serif; letter-spacing: 0.04em; white-space: nowrap; }
+    .predio-meta { font-size: 0.85rem; color: #91755A; margin-top: 1px; }
+    .predio-name-text { font-weight: 600; font-size: 0.95rem; color: #2A1F1B; }
+    .badges-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .attn-list { display: flex; flex-direction: column; gap: 0; }
+    .attn-item { display: flex; gap: 14px; align-items: flex-start; padding: 18px 0; border-bottom: 1px solid #EAE6E2; }
+    .attn-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .attn-item:first-child { padding-top: 0; }
+    .attn-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
+    .attn-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; color: #2A1F1B; }
+    .attn-desc { font-size: 0.88rem; color: #5A4A42; line-height: 1.65; margin: 0; }
+    .plan-list { display: flex; flex-direction: column; gap: 16px; }
+    .plan-item { display: flex; gap: 16px; align-items: flex-start; }
+    .plan-num { background: #752B1F; color: #D8D5D2; font-family: Cambria, Georgia, serif; font-size: 1.1rem; font-weight: 400; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+    .plan-body {}
+    .plan-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; color: #2A1F1B; }
+    .plan-desc { font-size: 0.88rem; color: #5A4A42; line-height: 1.65; margin: 0; }
+    .dias-over { font-weight: 700; color: #9B2C2C; }
+    .dias-warn { font-weight: 600; color: #C8903A; }
+    .dias-ok { font-weight: 600; color: #4A7C59; }
+    .status-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+    @media (max-width: 640px) {
+      .hero-title { font-size: 1.75rem; }
+      .hero-inner { flex-direction: column; align-items: flex-start; gap: 16px; }
+      .jfl-hero { padding: 32px 20px; }
+      .jfl-main { padding: 24px 16px 48px; gap: 16px; }
+      .card { padding: 16px; }
+      .stat-grid { grid-template-columns: repeat(2, 1fr); }
+      .status-grid { grid-template-columns: repeat(2, 1fr); }
+      .predio-block { flex-direction: column; align-items: flex-start; }
+    }
+    @media (max-width: 400px) {
+      .stat-grid { grid-template-columns: 1fr; }
+      .status-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="jfl-hero">
+  <div class="hero-inner">
+    <svg class="jfl-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 96" role="img" aria-label="JFL">
+      <rect width="120" height="96" fill="#752B1F"/>
+      <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" font-family="Cambria, Georgia, 'Times New Roman', serif" font-size="52" font-weight="400" letter-spacing="2" fill="#D8D5D2">JFL</text>
+    </svg>
+    <div class="hero-text">
+      <h1 class="hero-title">Análise de Vagas em Aberto</h1>
+      <p class="hero-sub">Prédios: VO699 · JML747 · AV.NU · JFL125 · VHOUSE &nbsp;|&nbsp; Status ativos &nbsp;|&nbsp; Base: 12/06/2026</p>
+    </div>
+  </div>
+</header>
+
+<main class="jfl-main">
+
+  <!-- RESUMO GERAL -->
+  <div>
+    <span class="section-label">Resumo Geral</span>
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-value">35</div>
+        <div class="label">Total de Vagas</div>
+        <small>Em processo ativo</small>
+      </div>
+      <div class="stat-card bad">
+        <div class="stat-value">18</div>
+        <div class="label">Fora do Prazo</div>
+        <small>&gt; 20 dias úteis</small>
+      </div>
+      <div class="stat-card good">
+        <div class="stat-value">17</div>
+        <div class="label">No Prazo</div>
+        <small>≤ 20 dias úteis</small>
+      </div>
+      <div class="stat-card warn">
+        <div class="stat-value">2</div>
+        <div class="label">Crítico (&gt; 60 du)</div>
+        <small>Atenção máxima</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- VAGAS POR PRÉDIO -->
+  <div class="card">
+    <span class="section-label">Vagas por Prédio</span>
+    <h2>Distribuição por Unidade</h2>
+
+    <div class="predio-block">
+      <div class="predio-left">
+        <span class="predio-tag">JML747</span>
+        <div>
+          <div class="predio-name-text">13 vagas</div>
+          <div class="predio-meta">Gabriela Casão · Lincoln Nery</div>
+        </div>
+      </div>
+      <div class="badges-row">
+        <span class="badge badge--bad">10 fora do prazo</span>
+        <span class="badge badge--good">3 no prazo</span>
+      </div>
+    </div>
+
+    <div class="predio-block">
+      <div class="predio-left">
+        <span class="predio-tag">JFL125</span>
+        <div>
+          <div class="predio-name-text">8 vagas</div>
+          <div class="predio-meta">Rafaela Melo</div>
+        </div>
+      </div>
+      <div class="badges-row">
+        <span class="badge badge--bad">2 fora do prazo</span>
+        <span class="badge badge--good">6 no prazo</span>
+      </div>
+    </div>
+
+    <div class="predio-block">
+      <div class="predio-left">
+        <span class="predio-tag">AV.NU</span>
+        <div>
+          <div class="predio-name-text">7 vagas</div>
+          <div class="predio-meta">Jonh Nery · Thaiane Leoni · Lincoln Nery</div>
+        </div>
+      </div>
+      <div class="badges-row">
+        <span class="badge badge--bad">2 fora do prazo</span>
+        <span class="badge badge--good">5 no prazo</span>
+      </div>
+    </div>
+
+    <div class="predio-block">
+      <div class="predio-left">
+        <span class="predio-tag">VO699</span>
+        <div>
+          <div class="predio-name-text">5 vagas</div>
+          <div class="predio-meta">Juliana Monteiro</div>
+        </div>
+      </div>
+      <div class="badges-row">
+        <span class="badge badge--bad">4 fora do prazo</span>
+        <span class="badge badge--good">1 no prazo</span>
+      </div>
+    </div>
+
+    <div class="predio-block">
+      <div class="predio-left">
+        <span class="predio-tag">VHOUSE</span>
+        <div>
+          <div class="predio-name-text">2 vagas</div>
+          <div class="predio-meta">Fernando Colosio</div>
+        </div>
+      </div>
+      <div class="badges-row">
+        <span class="badge badge--good">2 no prazo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATUS -->
+  <div>
+    <span class="section-label">Distribuição por Status</span>
+    <div class="status-grid">
+      <div class="stat-card">
+        <div class="stat-value">13</div>
+        <div class="label">Entrevista RH</div>
+        <small>37% do total</small>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">12</div>
+        <div class="label">Divulgação / Triagem</div>
+        <small>34% do total</small>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">10</div>
+        <div class="label">Entrevista Gestor</div>
+        <small>29% do total</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- VAGAS FORA DO PRAZO -->
+  <div class="card">
+    <span class="section-label">Atenção</span>
+    <h2>Vagas Fora do Prazo — Acima de 20 Dias Úteis</h2>
+    <div style="overflow-x:auto;">
+      <table class="jfl-table">
+        <thead>
+          <tr>
+            <th>Nº</th>
+            <th>Vaga</th>
+            <th>Prédio</th>
+            <th>Status</th>
+            <th>Dias Úteis</th>
+            <th>Gestor</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>12</td>
+            <td>Estagiário(a)</td>
+            <td><span class="predio-tag">VO699</span></td>
+            <td><span class="badge">Divulgação/Triagem</span></td>
+            <td><span class="dias-over">75 du ●</span></td>
+            <td>Juliana Monteiro</td>
+          </tr>
+          <tr>
+            <td>30</td>
+            <td>Camareira(o)</td>
+            <td><span class="predio-tag">JML747</span></td>
+            <td><span class="badge">Divulgação/Triagem</span></td>
+            <td><span class="dias-over">72 du ●</span></td>
+            <td>Gabriela Casão</td>
+          </tr>
+          <tr>
+            <td>31</td>
+            <td>Camareira(o)</td>
+            <td><span class="predio-tag">JML747</span></td>
+            <td><span class="badge badge--warn">Entrevista RH</span></td>
+            <td><span class="dias-over">72 du ●</span></td>
+            <td>Gabriela Casão</td>
+          </tr>
+          <tr>
+            <td>37.1</td>
+            <td>Recepcionista Pleno</td>
+            <td><span class="predio-tag">JML747</span></td>
+            <td><span class="badge badge--warn">Entrevista Gestor</span></td>
+            <td><span class="dias-over">35 du ●</span></td>
+            <td>Gabriela Casão</td>
+          </tr>
+          <tr>
+            <td>38</td>
+            <td>Recepcionista Pleno</td>
+            <td><span class="predio-tag">AV.NU</span></td>
+            <td><span class="badge badge--warn">Entrevista RH</span></td>
+            <td><span class="dias-over">35 du ●</span></td>
+            <td>Thaiane Leoni</td>
+          </tr>
+          <tr>
+            <td>41</td>
+            <td>Aux. de Serviços Gerais</td>
+            <td><span class="predio-tag">JML747</span></td>
+            <td><span class="badge badge--warn">Entrevista RH</span></td>
+            <td><span class="dias-over">35 du ●</span></td>
+            <td>Gabriela Casão</td>
+          </tr>
+          <tr>
+            <td>43</td>
+            <td>Aux. de Serviços Gerais</td>
+            <td><span class="predio-tag">JML747</span></td>
+            <td><span class="badge badge--warn">Entrevista RH</span></td>
+            <td><span class="dias-over">35 du ●</span></td>
+            <td>Gabriela Casão</td>
+          </tr>
+          <tr>
+            <td>44</td>
+            <td>Líder de Recepção</td>
+            <td><span class="predio-tag">VO699</span></td>
+            <td><span class="badge badge--warn">Entrevista RH</span></td>
+            <td><span class="dias-over">34 du ●</span></td>
+            <td>Juliana Monteiro</td>
+          </tr>
+          <tr>
+            <td>16.1</td>
+            <td>Gerente de Operações</td>
+            <td><span class="predio-tag">JFL125</span></td>
+            <td><span class="badge badge--warn">Entrevista Gestor</span></td>
+            <td><span class="dias-over">32 du ●</span></td>
+            <td>Rafaela Melo</td>
+          </tr>
+          <tr>
+            <td>50</td>
+            <td>Manutencista</td>
+            <td><span class="predio-tag">AV.NU</span></td>
+            <td><span class="badge badge--warn">Entrevista Gestor</span></td>
+            <td><span class="dias-over">29 du ●</span></td>
+            <td>Thaiane Leoni</td>
+          </tr>
+          <tr>
+            <td>2.1</td>
+            <td>Auxiliar de Manutenção</td>
+            <td><span class="predio-tag">JML747</span></td>
+            <td><span class="badge badge--warn">Entrevista RH</span></td>
+            <td><span class="dias-over">28 du ●</span></td>
+            <td>Gabriela Casão</td>
+          </tr>
+          <tr>
+            <td>48</td>
+            <td>Recepcionista Júnior</td>
+            <td><span class="predio-tag">VO699</span></td>
+            <td><span class="badge badge--warn">Entrevista RH</span></td>
+            <td><span class="dias-over">28 du ●</span></td>
+            <td>Juliana Monteiro</td>
+          </tr>
+          <tr>
+            <td>52</td>
+            <td>Camareira(o)</td>
+            <td><span class="predio-tag">VO699</span></td>
+            <td><span class="badge badge--warn">Entrevista RH</span></td>
+            <td><span class="dias-over">27 du ●</span></td>
+            <td>Juliana Monteiro</td>
+          </tr>
+          <tr>
+            <td>55</td>
+            <td>Recepcionista Sênior</td>
+            <td><span class="predio-tag">JFL125</span></td>
+            <td><span class="badge badge--warn">Entrevista RH</span></td>
+            <td><span class="dias-over">27 du ●</span></td>
+            <td>Rafaela Melo</td>
+          </tr>
+          <tr>
+            <td>59</td>
+            <td>Camareira(o)</td>
+            <td><span class="predio-tag">JML747</span></td>
+            <td><span class="badge">Divulgação/Triagem</span></td>
+            <td><span class="dias-over">27 du ●</span></td>
+            <td>Gabriela Casão</td>
+          </tr>
+          <tr>
+            <td>60</td>
+            <td>Camareira(o)</td>
+            <td><span class="predio-tag">JML747</span></td>
+            <td><span class="badge badge--warn">Entrevista Gestor</span></td>
+            <td><span class="dias-over">27 du ●</span></td>
+            <td>Gabriela Casão</td>
+          </tr>
+          <tr>
+            <td>61</td>
+            <td>Estagiário(a)</td>
+            <td><span class="predio-tag">JML747</span></td>
+            <td><span class="badge">Divulgação/Triagem</span></td>
+            <td><span class="dias-over">27 du ●</span></td>
+            <td>Gabriela Casão</td>
+          </tr>
+          <tr>
+            <td>17.1</td>
+            <td>Governante(a)</td>
+            <td><span class="predio-tag">JML747</span></td>
+            <td><span class="badge badge--warn">Entrevista Gestor</span></td>
+            <td><span class="dias-over">23 du ●</span></td>
+            <td>Gabriela Casão</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- VAGAS NO PRAZO -->
+  <div class="card">
+    <span class="section-label">No Prazo</span>
+    <h2>Vagas Dentro do Prazo — Até 20 Dias Úteis</h2>
+    <div style="overflow-x:auto;">
+      <table class="jfl-table">
+        <thead>
+          <tr>
+            <th>Nº</th>
+            <th>Vaga</th>
+            <th>Prédio</th>
+            <th>Status</th>
+            <th>Dias Úteis</th>
+            <th>Gestor</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>65</td>
+            <td>Recepcionista Júnior</td>
+            <td><span class="predio-tag">JFL125</span></td>
+            <td><span class="badge badge--warn">Entrevista Gestor</span></td>
+            <td><span class="dias-warn">20 du ▲</span></td>
+            <td>Rafaela Melo</td>
+          </tr>
+          <tr>
+            <td>62.1</td>
+            <td>Líder de Salão</td>
+            <td><span class="predio-tag">AV.NU</span></td>
+            <td><span class="badge badge--warn">Entrevista RH</span></td>
+            <td><span class="dias-warn">18 du</span></td>
+            <td>Lincoln Nery</td>
+          </tr>
+          <tr>
+            <td>39.1</td>
+            <td>Aux. de Serviços Gerais</td>
+            <td><span class="predio-tag">JML747</span></td>
+            <td><span class="badge">Divulgação/Triagem</span></td>
+            <td><span class="dias-ok">12 du</span></td>
+            <td>Gabriela Casão</td>
+          </tr>
+          <tr>
+            <td>67</td>
+            <td>Camareira(o)</td>
+            <td><span class="predio-tag">VHOUSE</span></td>
+            <td><span class="badge badge--warn">Entrevista Gestor</span></td>
+            <td><span class="dias-ok">13 du</span></td>
+            <td>Fernando Colosio</td>
+          </tr>
+          <tr>
+            <td>68</td>
+            <td>Camareira(o)</td>
+            <td><span class="predio-tag">VHOUSE</span></td>
+            <td><span class="badge badge--warn">Entrevista RH</span></td>
+            <td><span class="dias-ok">13 du</span></td>
+            <td>Fernando Colosio</td>
+          </tr>
+          <tr>
+            <td>49.1</td>
+            <td>Manutencista</td>
+            <td><span class="predio-tag">AV.NU</span></td>
+            <td><span class="badge badge--warn">Entrevista Gestor</span></td>
+            <td><span class="dias-ok">13 du</span></td>
+            <td>Thaiane Leoni</td>
+          </tr>
+          <tr>
+            <td>69</td>
+            <td>Auxiliar de Cozinha</td>
+            <td><span class="predio-tag">JML747</span></td>
+            <td><span class="badge">Divulgação/Triagem</span></td>
+            <td><span class="dias-ok">13 du</span></td>
+            <td>Lincoln Nery</td>
+          </tr>
+          <tr>
+            <td>70</td>
+            <td>Camareira(o)</td>
+            <td><span class="predio-tag">AV.NU</span></td>
+            <td><span class="badge badge--warn">Entrevista Gestor</span></td>
+            <td><span class="dias-ok">13 du</span></td>
+            <td>Jonh Nery</td>
+          </tr>
+          <tr>
+            <td>71</td>
+            <td>Camareira(o)</td>
+            <td><span class="predio-tag">AV.NU</span></td>
+            <td><span class="badge badge--warn">Entrevista Gestor</span></td>
+            <td><span class="dias-ok">13 du</span></td>
+            <td>Jonh Nery</td>
+          </tr>
+          <tr>
+            <td>72</td>
+            <td>Camareira(o)</td>
+            <td><span class="predio-tag">AV.NU</span></td>
+            <td><span class="badge badge--warn">Entrevista RH</span></td>
+            <td><span class="dias-ok">13 du</span></td>
+            <td>Jonh Nery</td>
+          </tr>
+          <tr>
+            <td>3.1</td>
+            <td>Aux. de Serviços Gerais</td>
+            <td><span class="predio-tag">VO699</span></td>
+            <td><span class="badge badge--warn">Entrevista RH</span></td>
+            <td><span class="dias-ok">13 du</span></td>
+            <td>Juliana Monteiro</td>
+          </tr>
+          <tr>
+            <td>75</td>
+            <td>Jovem Aprendiz</td>
+            <td><span class="predio-tag">JFL125</span></td>
+            <td><span class="badge">Divulgação/Triagem</span></td>
+            <td><span class="dias-ok">4 du</span></td>
+            <td>Rafaela Melo</td>
+          </tr>
+          <tr>
+            <td>76</td>
+            <td>Jovem Aprendiz</td>
+            <td><span class="predio-tag">JFL125</span></td>
+            <td><span class="badge">Divulgação/Triagem</span></td>
+            <td><span class="dias-ok">4 du</span></td>
+            <td>Rafaela Melo</td>
+          </tr>
+          <tr>
+            <td>77</td>
+            <td>Jovem Aprendiz</td>
+            <td><span class="predio-tag">JFL125</span></td>
+            <td><span class="badge">Divulgação/Triagem</span></td>
+            <td><span class="dias-ok">4 du</span></td>
+            <td>Rafaela Melo</td>
+          </tr>
+          <tr>
+            <td>78</td>
+            <td>Jovem Aprendiz</td>
+            <td><span class="predio-tag">JFL125</span></td>
+            <td><span class="badge">Divulgação/Triagem</span></td>
+            <td><span class="dias-ok">4 du</span></td>
+            <td>Rafaela Melo</td>
+          </tr>
+          <tr>
+            <td>79</td>
+            <td>Roupeiro(a)</td>
+            <td><span class="predio-tag">JFL125</span></td>
+            <td><span class="badge">Divulgação/Triagem</span></td>
+            <td><span class="dias-ok">4 du</span></td>
+            <td>Rafaela Melo</td>
+          </tr>
+          <tr>
+            <td>80</td>
+            <td>Estagiário(a)</td>
+            <td><span class="predio-tag">JML747</span></td>
+            <td><span class="badge">Divulgação/Triagem</span></td>
+            <td><span class="dias-ok">4 du</span></td>
+            <td>Gabriela Casão</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PONTOS DE ATENÇÃO -->
+  <div class="card">
+    <span class="section-label">Análise</span>
+    <h2>Pontos de Atenção</h2>
+    <div class="attn-list">
+      <div class="attn-item">
+        <div class="attn-icon">●</div>
+        <div>
+          <div class="attn-title">JML747 concentra 77% das vagas críticas</div>
+          <p class="attn-desc">10 de 13 vagas do prédio estão fora do prazo. Vagas 30 e 31 (Camareira) acumulam 72 dias úteis ainda em triagem.</p>
+        </div>
+      </div>
+      <div class="attn-item">
+        <div class="attn-icon">●</div>
+        <div>
+          <div class="attn-title">VO699 com 80% das vagas fora do prazo</div>
+          <p class="attn-desc">4 de 5 vagas em atraso — incluindo Vaga 12 (Estagiário) com 75 dias úteis ainda em divulgação/triagem. Considerando que já passou de 3 meses, é necessário avaliar se a vaga continua válida ou foi preenchida informalmente.</p>
+        </div>
+      </div>
+      <div class="attn-item">
+        <div class="attn-icon">▲</div>
+        <div>
+          <div class="attn-title">Vaga 65 (Recepcionista Jr · JFL125) no limite</div>
+          <p class="attn-desc">Com exatamente 20 dias úteis e ainda em Entrevista Gestor, esta vaga cruzará o prazo nos próximos dias se não houver devolutiva imediata da gestora Rafaela Melo.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLANO DE AÇÃO -->
+  <div class="card">
+    <span class="section-label">Próximos Passos</span>
+    <h2>Plano de Ação</h2>
+    <div class="plan-list">
+      <div class="plan-item">
+        <div class="plan-num">1</div>
+        <div class="plan-body">
+          <div class="plan-title">Revisão emergencial das vagas 12 e 30/31 (VO699 e JML747)</div>
+          <p class="plan-desc">Com 72–75 dias úteis, verificar com os gestores Juliana Monteiro e Gabriela Casão se as vagas ainda são prioritárias. Se sim, revisar o perfil, ampliar canais e avaliar remuneração/atrativos. Se houver qualquer candidato represado, priorizar agendamento imediato.</p>
+        </div>
+      </div>
+      <div class="plan-item">
+        <div class="plan-num">2</div>
+        <div class="plan-body">
+          <div class="plan-title">Cobrar devolutiva dos gestores com vagas em Entrevista Gestor há mais de 21 dias</div>
+          <p class="plan-desc">Vagas 37.1, 16.1, 50, 60 e 17.1 estão aguardando decisão. Encaminhar comunicação formal com prazo de resposta de até 48h. Sem devolutiva, escalar para liderança.</p>
+        </div>
+      </div>
+      <div class="plan-item">
+        <div class="plan-num">3</div>
+        <div class="plan-body">
+          <div class="plan-title">Mutirões presenciais no JML747 — dias 16 e 17/06</div>
+          <p class="plan-desc">Nos dias 16 e 17 de junho, a Gabriela realizará mutirões presenciais das vagas de Camareira e ASG para fechar as 7 vagas em aberto do JML. Questionar à Eva, junto com a Gabriela Casão, sobre o direcionamento de fechar as 3 vagas de ASG somente com homens. Questionar sobre o pré-requisito de experiência comprovada de 24 meses em hotéis de luxo para Camareiras — tanto no JML quanto no AV.NU.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="jfl-footer">
+  <span>Powered by</span>
+  <svg class="jfl-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 96" role="img" aria-label="JFL">
+    <rect width="120" height="96" fill="#752B1F"/>
+    <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" font-family="Cambria, Georgia, 'Times New Roman', serif" font-size="52" font-weight="400" letter-spacing="2" fill="#D8D5D2">JFL</text>
+  </svg>
+  <a href="https://www.jfl.inc?utm_source=report&utm_medium=html&utm_campaign=jfl-reports" target="_blank">www.jfl.inc</a>
+</footer>
+
+</body>
+</html>
